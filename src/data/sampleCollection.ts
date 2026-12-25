@@ -1,0 +1,306 @@
+import type { MacerationLog, UserPerfume } from '../types/perfume';
+import { MASTER_PERFUME_CATALOG } from './perfumeCatalog';
+
+function daysAgoIso(days: number): string {
+  const d = new Date();
+  d.setDate(d.getDate() - days);
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+export interface SampleSeedItem {
+  perfume: Omit<UserPerfume, 'id'>;
+  logs: Omit<MacerationLog, 'id'>[];
+}
+
+export function buildSampleCollection(): SampleSeedItem[] {
+  const find = (id: string) => MASTER_PERFUME_CATALOG.find((c) => c.id === id) ?? MASTER_PERFUME_CATALOG[0];
+
+  const santal = find('le-labo-santal-33');
+  const grandSoir = find('mfk-grand-soir');
+  const balDafrique = find('byredo-bal-dafrique');
+  const tamDao = find('diptyque-tam-dao');
+  const khamrah = find('lattafa-khamrah');
+  const hmnsOrgasm = find('hmns-orgasm');
+
+  const nowIso = new Date().toISOString();
+
+  return [
+    {
+      perfume: {
+        catalogId: santal.id,
+        brand: santal.brand,
+        name: santal.name,
+        region: santal.region,
+        country: santal.country,
+        concentration: santal.concentration,
+        volumeMl: 100,
+        batchCode: '#24A09',
+        aromaFamily: santal.aromaFamily,
+        aromaTags: santal.aromaTags,
+        topNotes: santal.topNotes,
+        middleNotes: santal.middleNotes,
+        baseNotes: santal.baseNotes,
+        longevityScore: santal.longevityScore,
+        longevityLabel: santal.longevityLabel,
+        sillageScore: santal.sillageScore,
+        sillageLabel: santal.sillageLabel,
+        moments: santal.moments,
+        weatherTags: santal.weatherTags,
+        description: santal.description,
+        imageUrl: santal.imageUrl,
+        status: 'siap_pakai',
+        macerationStartDate: daysAgoIso(48),
+        macerationTargetDays: 30,
+        personalReview:
+          'Setelah hampir tujuh minggu beristirahat di lemari gelap, ketajaman kapulaga di awal kini jauh lebih halus. Kayu cendana dan amber menyatu menjadi aroma kulit yang hangat, tenang, dan sangat elegan.',
+        latestLogNote: 'Maserasi selesai: proyeksi stabil 10 jam, aroma creamy sandalwood sangat seimbang.',
+        latestLogDate: daysAgoIso(2),
+        createdAt: nowIso,
+        updatedAt: nowIso,
+      },
+      logs: [
+        {
+          dayNumber: 48,
+          title: 'Matang Sempurna',
+          note: 'Transisi dari top notes ke heart notes terasa mulus tanpa jeda alkohol. Kayu cendana dan amber bertahan hingga pagi hari.',
+          loggedAt: daysAgoIso(2),
+          createdAt: nowIso,
+        },
+        {
+          dayNumber: 21,
+          title: 'Fase Penyatuan',
+          note: 'Aroma kapulaga dan iris mulai melunak. Jejak aroma di ruangan ber-AC meningkat signifikan dibanding minggu pertama.',
+          loggedAt: daysAgoIso(27),
+          createdAt: nowIso,
+        },
+        {
+          dayNumber: 1,
+          title: 'Semprotan Pertama',
+          note: 'Pembukaan terasa cukup tajam. Base notes belum sepenuhnya keluar; botol disimpan di lemari gelap untuk maserasi awal.',
+          loggedAt: daysAgoIso(48),
+          createdAt: nowIso,
+        },
+      ],
+    },
+    {
+      perfume: {
+        catalogId: grandSoir.id,
+        brand: grandSoir.brand,
+        name: grandSoir.name,
+        region: grandSoir.region,
+        country: grandSoir.country,
+        concentration: grandSoir.concentration,
+        volumeMl: 70,
+        batchCode: '#25B12',
+        aromaFamily: grandSoir.aromaFamily,
+        aromaTags: grandSoir.aromaTags,
+        topNotes: grandSoir.topNotes,
+        middleNotes: grandSoir.middleNotes,
+        baseNotes: grandSoir.baseNotes,
+        longevityScore: grandSoir.longevityScore,
+        longevityLabel: grandSoir.longevityLabel,
+        sillageScore: grandSoir.sillageScore,
+        sillageLabel: grandSoir.sillageLabel,
+        moments: grandSoir.moments,
+        weatherTags: grandSoir.weatherTags,
+        description: grandSoir.description,
+        imageUrl: grandSoir.imageUrl,
+        status: 'maserasi',
+        macerationStartDate: daysAgoIso(14),
+        macerationTargetDays: 30,
+        personalReview: 'Amber dan vanilla mulai terasa lebih bulat di minggu kedua.',
+        latestLogNote: 'Minggu ke-2: aroma alkohol mulai hilang, vanilla makin keluar.',
+        latestLogDate: daysAgoIso(1),
+        createdAt: nowIso,
+        updatedAt: nowIso,
+      },
+      logs: [
+        {
+          dayNumber: 14,
+          title: 'Minggu ke-2',
+          note: 'Aroma alkohol mulai hilang, vanilla makin keluar dan terasa jauh lebih creamy.',
+          loggedAt: daysAgoIso(1),
+          createdAt: nowIso,
+        },
+        {
+          dayNumber: 1,
+          title: 'Semprotan Pertama',
+          note: 'Resin labdanum masih cukup tajam di pembukaan. Mulai disimpan untuk maserasi 30 hari.',
+          loggedAt: daysAgoIso(14),
+          createdAt: nowIso,
+        },
+      ],
+    },
+    {
+      perfume: {
+        catalogId: balDafrique.id,
+        brand: balDafrique.brand,
+        name: balDafrique.name,
+        region: balDafrique.region,
+        country: balDafrique.country,
+        concentration: balDafrique.concentration,
+        volumeMl: 50,
+        batchCode: '#23C04',
+        aromaFamily: balDafrique.aromaFamily,
+        aromaTags: balDafrique.aromaTags,
+        topNotes: balDafrique.topNotes,
+        middleNotes: balDafrique.middleNotes,
+        baseNotes: balDafrique.baseNotes,
+        longevityScore: balDafrique.longevityScore,
+        longevityLabel: balDafrique.longevityLabel,
+        sillageScore: balDafrique.sillageScore,
+        sillageLabel: balDafrique.sillageLabel,
+        moments: balDafrique.moments,
+        weatherTags: balDafrique.weatherTags,
+        description: balDafrique.description,
+        imageUrl: balDafrique.imageUrl,
+        status: 'siap_pakai',
+        macerationStartDate: daysAgoIso(40),
+        macerationTargetDays: 21,
+        personalReview: 'Parfum siang paling menyegarkan di koleksi—citrus cerah dengan vetiver bersih.',
+        latestLogNote: 'Matang sempurna: bergamot dan vetiver terasa sangat jernih.',
+        latestLogDate: daysAgoIso(15),
+        createdAt: nowIso,
+        updatedAt: nowIso,
+      },
+      logs: [
+        {
+          dayNumber: 21,
+          title: 'Siap Pakai',
+          note: 'Bergamot dan vetiver terasa sangat jernih dan bertahan 6-7 jam di kulit.',
+          loggedAt: daysAgoIso(19),
+          createdAt: nowIso,
+        },
+      ],
+    },
+    {
+      perfume: {
+        catalogId: tamDao.id,
+        brand: tamDao.brand,
+        name: tamDao.name,
+        region: tamDao.region,
+        country: tamDao.country,
+        concentration: tamDao.concentration,
+        volumeMl: 75,
+        batchCode: '#25A18',
+        aromaFamily: tamDao.aromaFamily,
+        aromaTags: tamDao.aromaTags,
+        topNotes: tamDao.topNotes,
+        middleNotes: tamDao.middleNotes,
+        baseNotes: tamDao.baseNotes,
+        longevityScore: tamDao.longevityScore,
+        longevityLabel: tamDao.longevityLabel,
+        sillageScore: tamDao.sillageScore,
+        sillageLabel: tamDao.sillageLabel,
+        moments: tamDao.moments,
+        weatherTags: tamDao.weatherTags,
+        description: tamDao.description,
+        imageUrl: tamDao.imageUrl,
+        status: 'maserasi',
+        macerationStartDate: daysAgoIso(21),
+        macerationTargetDays: 45,
+        personalReview: 'Karakter kayu cendana Mysore semakin creamy setiap minggu.',
+        latestLogNote: 'Hari ke-21: karakter kayu cendana terasa jauh lebih halus dan menyatu.',
+        latestLogDate: daysAgoIso(1),
+        createdAt: nowIso,
+        updatedAt: nowIso,
+      },
+      logs: [
+        {
+          dayNumber: 21,
+          title: 'Fase Penyatuan',
+          note: 'Karakter kayu cendana dan cedar terasa jauh lebih halus dan menyatu.',
+          loggedAt: daysAgoIso(1),
+          createdAt: nowIso,
+        },
+      ],
+    },
+    {
+      perfume: {
+        catalogId: khamrah.id,
+        brand: khamrah.brand,
+        name: khamrah.name,
+        region: khamrah.region,
+        country: khamrah.country,
+        concentration: khamrah.concentration,
+        volumeMl: 100,
+        batchCode: '#ME-25K08',
+        aromaFamily: khamrah.aromaFamily,
+        aromaTags: khamrah.aromaTags,
+        topNotes: khamrah.topNotes,
+        middleNotes: khamrah.middleNotes,
+        baseNotes: khamrah.baseNotes,
+        longevityScore: khamrah.longevityScore,
+        longevityLabel: khamrah.longevityLabel,
+        sillageScore: khamrah.sillageScore,
+        sillageLabel: khamrah.sillageLabel,
+        moments: khamrah.moments,
+        weatherTags: khamrah.weatherTags,
+        description: khamrah.description,
+        imageUrl: khamrah.imageUrl,
+        status: 'maserasi',
+        macerationStartDate: daysAgoIso(18),
+        macerationTargetDays: 60,
+        personalReview: 'Parfum Timur Tengah wajib maserasi—warna cairan mulai sedikit mengental keemasan.',
+        latestLogNote: 'Kurma dan kayu manis mulai terasa lebih dalam; warna cairan sedikit mengental keemasan.',
+        latestLogDate: daysAgoIso(2),
+        createdAt: nowIso,
+        updatedAt: nowIso,
+      },
+      logs: [
+        {
+          dayNumber: 18,
+          title: 'Pematangan Awal',
+          note: 'Kurma dan kayu manis mulai terasa lebih dalam; warna cairan sedikit mengental keemasan.',
+          loggedAt: daysAgoIso(2),
+          createdAt: nowIso,
+        },
+      ],
+    },
+    {
+      perfume: {
+        catalogId: hmnsOrgasm.id,
+        brand: hmnsOrgasm.brand,
+        name: hmnsOrgasm.name,
+        region: hmnsOrgasm.region,
+        country: hmnsOrgasm.country,
+        concentration: hmnsOrgasm.concentration,
+        volumeMl: 100,
+        batchCode: '#ID-24H11',
+        aromaFamily: hmnsOrgasm.aromaFamily,
+        aromaTags: hmnsOrgasm.aromaTags,
+        topNotes: hmnsOrgasm.topNotes,
+        middleNotes: hmnsOrgasm.middleNotes,
+        baseNotes: hmnsOrgasm.baseNotes,
+        longevityScore: hmnsOrgasm.longevityScore,
+        longevityLabel: hmnsOrgasm.longevityLabel,
+        sillageScore: hmnsOrgasm.sillageScore,
+        sillageLabel: hmnsOrgasm.sillageLabel,
+        moments: hmnsOrgasm.moments,
+        weatherTags: hmnsOrgasm.weatherTags,
+        description: hmnsOrgasm.description,
+        imageUrl: hmnsOrgasm.imageUrl,
+        status: 'siap_pakai',
+        macerationStartDate: daysAgoIso(35),
+        macerationTargetDays: 14,
+        personalReview: 'Favorit lokal untuk hangout sore hingga malam, manis floral yang lembut.',
+        latestLogNote: 'Siap pakai: vanilla bean dan mawar menyatu sangat halus.',
+        latestLogDate: daysAgoIso(20),
+        createdAt: nowIso,
+        updatedAt: nowIso,
+      },
+      logs: [
+        {
+          dayNumber: 14,
+          title: 'Siap Pakai',
+          note: 'Vanilla bean dan mawar menyatu sangat halus dengan ketahanan 8 jam.',
+          loggedAt: daysAgoIso(20),
+          createdAt: nowIso,
+        },
+      ],
+    },
+  ];
+}

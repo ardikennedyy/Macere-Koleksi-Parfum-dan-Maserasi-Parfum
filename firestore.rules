@@ -1,0 +1,564 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
+//
+// Collection: perfume_catalog/{catalogId}
+//   Global master perfume catalog (read & create for signed-in users;
+//   update & delete denied).
+//   Fields:
+//     - id: string (required, 1..120, must match catalogId)
+//     - brand: string (required, 1..120)
+//     - name: string (required, 1..160)
+//     - region: string (required, enum: Timur Tengah | Eropa | Indonesia | Lainnya)
+//     - country: string (required, 1..100)
+//     - concentration: string (required, 1..80)
+//     - aromaFamily: string (required, enum: Fresh | Sweet | Woody | Oriental | Floral)
+//     - aromaTags: list (required, max 20 items)
+//     - topNotes: list (required, max 30 items)
+//     - middleNotes: list (required, max 30 items)
+//     - baseNotes: list (required, max 30 items)
+//     - longevityScore: number (required, 1..10)
+//     - longevityLabel: string (required, 1..60)
+//     - sillageScore: number (required, 1..10)
+//     - sillageLabel: string (required, 1..60)
+//     - moments: map (required, exact bool keys: siang, malam, indoor, outdoor)
+//     - weatherTags: list (required, max 10 items)
+//     - description: string (required, 0..2000)
+//     - imageUrl: string (required, 0..350000, https/http/relative/data:image or empty)
+//     - isCustom: bool (optional)
+//     - createdBy: string (required, request.auth.uid or 'system' for initial seed)
+//
+// Collection: users/{userId}/collection/{itemId}
+//   Personal perfume collection (strictly owner-scoped).
+//   Fields:
+//     - catalogId: string | null (optional, max 120)
+//     - brand, name, region, country, concentration: required strings (same bounds)
+//     - volumeMl: number (required, > 0 && <= 5000)
+//     - batchCode: string (required, 0..60)
+//     - aromaFamily, aromaTags, topNotes, middleNotes, baseNotes: required (same bounds)
+//     - longevityScore, longevityLabel, sillageScore, sillageLabel: required (same bounds)
+//     - moments, weatherTags, description, imageUrl: required (same bounds)
+//     - status: string (required, enum: siap_pakai | maserasi)
+//     - macerationStartDate: string (required, 0..30)
+//     - macerationTargetDays: number (required, 0..3650)
+//     - personalReview: string (required, 0..5000)
+//     - latestLogNote: string (optional, 0..2000)
+//     - latestLogDate: string (optional, 0..30)
+//     - fillLevelPercent: number (optional, 0..100)
+//     - wearCount: number (optional, 0..100000)
+//     - lastWornDate: string (optional, 0..30)
+//     - personalRating: number | null (optional, 1..5)
+//     - purchasePriceIdr: number | null (optional, 0..500000000)
+//     - wearHistory: list | null (optional, max 400 items)
+//     - createdAt: string (required, 1..40, immutable on update)
+//     - updatedAt: string (required, 1..40)
+//
+// Collection: users/{userId}/collection/{itemId}/logs/{logId}
+//   Maceration progress logs (strictly owner-scoped).
+//   Fields:
+//     - dayNumber: number (required, 1..36500)
+//     - title: string (required, 1..160)
+//     - note: string (required, 1..2000)
+//     - loggedAt: string (required, 1..30)
+//     - createdAt: string (required, 1..40, immutable on update)
+//
+// Collection: users/{userId}/wishlist/{wishId}
+//   User perfume wishlist (strictly owner-scoped).
+//   Fields:
+//     - catalogId: string (required, 1..120, immutable on update)
+//     - brand, name, region, country, concentration, aromaFamily, aromaTags, imageUrl
+//     - estimatedPrice: string (optional, 0..80)
+//     - note: string (optional, 0..1000)
+//     - createdAt: string (required, 1..40, immutable on update)
+//
+// Collection: users/{userId}/layering_recipes/{recipeId}
+//   Saved personal layering recipes (strictly owner-scoped).
+//   Fields:
+//     - categoryTitle: string (required, 1..120)
+//     - base: map (required: optional id, required brand, name, imageUrl)
+//     - topper: map (required: optional id, required brand, name, imageUrl)
+//     - description: string (required, 0..1000)
+//     - createdAt: string (required, 1..40, immutable on update)
+//
+// Collection: market_listings/{listingId}
+//   Bursa Parfum marketplace listings (readable by signed-in users;
+//   create/update/delete strictly restricted to sellerUid == request.auth.uid).
+//   Note: Contains seller-provided WhatsApp contact and city for marketplace
+//   communication; access is gated to authenticated users only.
+//   Fields:
+//     - sellerUid: string (required, 1..128, must match request.auth.uid, immutable)
+//     - sellerName: string (required, 1..120)
+//     - whatsapp: string (required, 8..20, digits/plus format e.g. 628...)
+//     - city: string (required, 1..100)
+//     - brand: string (required, 1..120)
+//     - name: string (required, 1..160)
+//     - region: string (required, enum: Timur Tengah | Eropa | Indonesia | Lainnya)
+//     - concentration: string (required, 1..80)
+//     - aromaFamily: string (required, enum: Fresh | Sweet | Woody | Oriental | Floral)
+//     - aromaTags: list (required, max 20 items)
+//     - imageUrl: string (required, 0..350000, https/http/relative/data:image or empty)
+//     - condition: string (required, enum: baru | preloved | decant)
+//     - volumeMl: number (required, > 0 && <= 5000)
+//     - fillLevelPercent: number (required, 0..100)
+//     - batchCode: string | null (optional, 0..60)
+//     - macerationDays: number | null (optional, 0..36500)
+//     - priceIdr: number (required, 1000..500000000)
+//     - note: string (required, 0..2000)
+//     - status: string (required, enum: tersedia | terjual)
+//     - createdAt: string (required, 1..40, immutable on update)
+//     - updatedAt: string (required, 1..40)
+//
+// Collection: public_profiles/{userId}
+//   Publicly readable collector profile & perfume shelf showcase for
+//   shareable links (/kolektor/{userId}); strictly owner-writable.
+//   IMPORTANT: NO sensitive PII (such as email or whatsapp) is stored here.
+//   Fields:
+//     - uid: string (required, must match userId, immutable)
+//     - displayName: string (required, 1..120)
+//     - photoURL: string | null (optional, 0..2000)
+//     - bio: string | null (optional, 0..300)
+//     - city: string | null (optional, 0..100)
+//     - isPublic: bool (required)
+//     - bottleCount: number (required, 0..5000)
+//     - topFamily: string | null (optional, 0..40)
+//     - showcase: list (required, max 36 items)
+//     - updatedAt: string (required, 1..40)
+//
+// Collection: perfume_reviews/{reviewId}
+//   Community perfume reviews (readable by signed-in users; create/update/delete
+//   strictly restricted to authorUid == request.auth.uid).
+//   Fields:
+//     - perfumeKey: string (required, 1..180, immutable on update)
+//     - brand: string (required, 1..120)
+//     - name: string (required, 1..160)
+//     - authorUid: string (required, 1..128, must match request.auth.uid, immutable)
+//     - authorName: string (required, 1..120)
+//     - rating: number (required, 1..5)
+//     - comment: string (required, 1..1000)
+//     - createdAt: string (required, 1..40, immutable on update)
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isSignedIn() {
+      return isAuthenticated();
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isValidString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isValidOptionalString(data, field, maxLen) {
+      return !(field in data) ||
+             data[field] == null ||
+             (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    function isValidNumberRange(val, minVal, maxVal) {
+      return val is number && val >= minVal && val <= maxVal;
+    }
+
+    function isValidList(val, maxSize) {
+      return val is list && val.size() <= maxSize;
+    }
+
+    function isValidImageUrl(url, maxLen) {
+      return url is string &&
+             url.size() <= maxLen &&
+             (
+               url == '' ||
+               url.matches('^https://.*') ||
+               url.matches('^http://.*') ||
+               url.matches('^/.*') ||
+               url.matches('^data:image/.*')
+             );
+    }
+
+    function isValidRegion(val) {
+      return val is string && val in ['Timur Tengah', 'Eropa', 'Indonesia', 'Lainnya'];
+    }
+
+    function isValidAromaFamily(val) {
+      return val is string && val in ['Fresh', 'Sweet', 'Woody', 'Oriental', 'Floral'];
+    }
+
+    function isValidStatus(val) {
+      return val is string && val in ['siap_pakai', 'maserasi'];
+    }
+
+    function isValidListingCondition(val) {
+      return val is string && val in ['baru', 'preloved', 'decant'];
+    }
+
+    function isValidListingStatus(val) {
+      return val is string && val in ['tersedia', 'terjual'];
+    }
+
+    function isValidWhatsapp(val) {
+      return isValidString(val, 8, 20) && val.matches('^[0-9+]{8,20}$');
+    }
+
+    function isValidMoments(val) {
+      return val is map &&
+             val.keys().hasOnly(['siang', 'malam', 'indoor', 'outdoor']) &&
+             val.keys().hasAll(['siang', 'malam', 'indoor', 'outdoor']) &&
+             val.siang is bool &&
+             val.malam is bool &&
+             val.indoor is bool &&
+             val.outdoor is bool;
+    }
+
+    function isValidLayeringComponent(comp) {
+      return comp is map &&
+             comp.keys().hasOnly(['id', 'brand', 'name', 'imageUrl']) &&
+             comp.keys().hasAll(['brand', 'name', 'imageUrl']) &&
+             isValidOptionalString(comp, 'id', 120) &&
+             isValidString(comp.brand, 1, 120) &&
+             isValidString(comp.name, 1, 160) &&
+             isValidImageUrl(comp.imageUrl, 350000);
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    // ===============================================================
+    // Domain Validators
+    // ===============================================================
+
+    function isValidCatalogPerfume(data, catalogId) {
+      return data.keys().hasOnly([
+               'id', 'brand', 'name', 'region', 'country', 'concentration',
+               'aromaFamily', 'aromaTags', 'topNotes', 'middleNotes', 'baseNotes',
+               'longevityScore', 'longevityLabel', 'sillageScore', 'sillageLabel',
+               'moments', 'weatherTags', 'description', 'imageUrl', 'isCustom', 'createdBy'
+             ]) &&
+             data.keys().hasAll([
+               'id', 'brand', 'name', 'region', 'country', 'concentration',
+               'aromaFamily', 'aromaTags', 'topNotes', 'middleNotes', 'baseNotes',
+               'longevityScore', 'longevityLabel', 'sillageScore', 'sillageLabel',
+               'moments', 'weatherTags', 'description', 'imageUrl', 'createdBy'
+             ]) &&
+             isValidString(data.id, 1, 120) &&
+             data.id == catalogId &&
+             isValidString(data.brand, 1, 120) &&
+             isValidString(data.name, 1, 160) &&
+             isValidRegion(data.region) &&
+             isValidString(data.country, 1, 100) &&
+             isValidString(data.concentration, 1, 80) &&
+             isValidAromaFamily(data.aromaFamily) &&
+             isValidList(data.aromaTags, 20) &&
+             isValidList(data.topNotes, 30) &&
+             isValidList(data.middleNotes, 30) &&
+             isValidList(data.baseNotes, 30) &&
+             isValidNumberRange(data.longevityScore, 1, 10) &&
+             isValidString(data.longevityLabel, 1, 60) &&
+             isValidNumberRange(data.sillageScore, 1, 10) &&
+             isValidString(data.sillageLabel, 1, 60) &&
+             isValidMoments(data.moments) &&
+             isValidList(data.weatherTags, 10) &&
+             isValidString(data.description, 0, 2000) &&
+             isValidImageUrl(data.imageUrl, 350000) &&
+             (!('isCustom' in data) || data.isCustom is bool) &&
+             data.createdBy is string &&
+             (data.createdBy == request.auth.uid || data.createdBy == 'system');
+    }
+
+    function isValidUserPerfume(data) {
+      return data.keys().hasOnly([
+               'catalogId', 'brand', 'name', 'region', 'country', 'concentration',
+               'volumeMl', 'batchCode', 'aromaFamily', 'aromaTags', 'topNotes',
+               'middleNotes', 'baseNotes', 'longevityScore', 'longevityLabel',
+               'sillageScore', 'sillageLabel', 'moments', 'weatherTags',
+               'description', 'imageUrl', 'status', 'macerationStartDate',
+               'macerationTargetDays', 'personalReview', 'latestLogNote',
+               'latestLogDate', 'fillLevelPercent', 'wearCount', 'lastWornDate',
+               'personalRating', 'purchasePriceIdr', 'wearHistory',
+               'createdAt', 'updatedAt'
+             ]) &&
+             data.keys().hasAll([
+               'brand', 'name', 'region', 'country', 'concentration',
+               'volumeMl', 'batchCode', 'aromaFamily', 'aromaTags', 'topNotes',
+               'middleNotes', 'baseNotes', 'longevityScore', 'longevityLabel',
+               'sillageScore', 'sillageLabel', 'moments', 'weatherTags',
+               'description', 'imageUrl', 'status', 'macerationStartDate',
+               'macerationTargetDays', 'personalReview', 'createdAt', 'updatedAt'
+             ]) &&
+             isValidOptionalString(data, 'catalogId', 120) &&
+             isValidString(data.brand, 1, 120) &&
+             isValidString(data.name, 1, 160) &&
+             isValidRegion(data.region) &&
+             isValidString(data.country, 1, 100) &&
+             isValidString(data.concentration, 1, 80) &&
+             data.volumeMl is number && data.volumeMl > 0 && data.volumeMl <= 5000 &&
+             isValidString(data.batchCode, 0, 60) &&
+             isValidAromaFamily(data.aromaFamily) &&
+             isValidList(data.aromaTags, 20) &&
+             isValidList(data.topNotes, 30) &&
+             isValidList(data.middleNotes, 30) &&
+             isValidList(data.baseNotes, 30) &&
+             isValidNumberRange(data.longevityScore, 1, 10) &&
+             isValidString(data.longevityLabel, 1, 60) &&
+             isValidNumberRange(data.sillageScore, 1, 10) &&
+             isValidString(data.sillageLabel, 1, 60) &&
+             isValidMoments(data.moments) &&
+             isValidList(data.weatherTags, 10) &&
+             isValidString(data.description, 0, 2000) &&
+             isValidImageUrl(data.imageUrl, 350000) &&
+             isValidStatus(data.status) &&
+             isValidString(data.macerationStartDate, 0, 30) &&
+             isValidNumberRange(data.macerationTargetDays, 0, 3650) &&
+             isValidString(data.personalReview, 0, 5000) &&
+             isValidOptionalString(data, 'latestLogNote', 2000) &&
+             isValidOptionalString(data, 'latestLogDate', 30) &&
+             (!('fillLevelPercent' in data) || isValidNumberRange(data.fillLevelPercent, 0, 100)) &&
+             (!('wearCount' in data) || isValidNumberRange(data.wearCount, 0, 100000)) &&
+             isValidOptionalString(data, 'lastWornDate', 30) &&
+             (!('personalRating' in data) || data.personalRating == null || isValidNumberRange(data.personalRating, 1, 5)) &&
+             (!('purchasePriceIdr' in data) || data.purchasePriceIdr == null || isValidNumberRange(data.purchasePriceIdr, 0, 500000000)) &&
+             (!('wearHistory' in data) || data.wearHistory == null || isValidList(data.wearHistory, 400)) &&
+             isValidString(data.createdAt, 1, 40) &&
+             isValidString(data.updatedAt, 1, 40);
+    }
+
+    function isValidMacerationLog(data) {
+      return data.keys().hasOnly(['dayNumber', 'title', 'note', 'loggedAt', 'createdAt']) &&
+             data.keys().hasAll(['dayNumber', 'title', 'note', 'loggedAt', 'createdAt']) &&
+             isValidNumberRange(data.dayNumber, 1, 36500) &&
+             isValidString(data.title, 1, 160) &&
+             isValidString(data.note, 1, 2000) &&
+             isValidString(data.loggedAt, 1, 30) &&
+             isValidString(data.createdAt, 1, 40);
+    }
+
+    function isValidWishlistItem(data) {
+      return data.keys().hasOnly([
+               'catalogId', 'brand', 'name', 'region', 'country', 'concentration',
+               'aromaFamily', 'aromaTags', 'imageUrl', 'estimatedPrice', 'note', 'createdAt'
+             ]) &&
+             data.keys().hasAll([
+               'catalogId', 'brand', 'name', 'region', 'country', 'concentration',
+               'aromaFamily', 'aromaTags', 'imageUrl', 'createdAt'
+             ]) &&
+             isValidString(data.catalogId, 1, 120) &&
+             isValidString(data.brand, 1, 120) &&
+             isValidString(data.name, 1, 160) &&
+             isValidRegion(data.region) &&
+             isValidString(data.country, 1, 100) &&
+             isValidString(data.concentration, 1, 80) &&
+             isValidAromaFamily(data.aromaFamily) &&
+             isValidList(data.aromaTags, 20) &&
+             isValidImageUrl(data.imageUrl, 350000) &&
+             isValidOptionalString(data, 'estimatedPrice', 80) &&
+             isValidOptionalString(data, 'note', 1000) &&
+             isValidString(data.createdAt, 1, 40);
+    }
+
+    function isValidLayeringRecipe(data) {
+      return data.keys().hasOnly(['categoryTitle', 'base', 'topper', 'description', 'createdAt']) &&
+             data.keys().hasAll(['categoryTitle', 'base', 'topper', 'description', 'createdAt']) &&
+             isValidString(data.categoryTitle, 1, 120) &&
+             isValidLayeringComponent(data.base) &&
+             isValidLayeringComponent(data.topper) &&
+             isValidString(data.description, 0, 1000) &&
+             isValidString(data.createdAt, 1, 40);
+    }
+
+    function isValidMarketListing(data) {
+      return data.keys().hasOnly([
+               'sellerUid', 'sellerName', 'whatsapp', 'city',
+               'brand', 'name', 'region', 'concentration',
+               'aromaFamily', 'aromaTags', 'imageUrl',
+               'condition', 'volumeMl', 'fillLevelPercent',
+               'batchCode', 'macerationDays', 'priceIdr',
+               'note', 'status', 'createdAt', 'updatedAt'
+             ]) &&
+             data.keys().hasAll([
+               'sellerUid', 'sellerName', 'whatsapp', 'city',
+               'brand', 'name', 'region', 'concentration',
+               'aromaFamily', 'aromaTags', 'imageUrl',
+               'condition', 'volumeMl', 'fillLevelPercent',
+               'priceIdr', 'note', 'status', 'createdAt', 'updatedAt'
+             ]) &&
+             isValidString(data.sellerUid, 1, 128) &&
+             isValidString(data.sellerName, 1, 120) &&
+             isValidWhatsapp(data.whatsapp) &&
+             isValidString(data.city, 1, 100) &&
+             isValidString(data.brand, 1, 120) &&
+             isValidString(data.name, 1, 160) &&
+             isValidRegion(data.region) &&
+             isValidString(data.concentration, 1, 80) &&
+             isValidAromaFamily(data.aromaFamily) &&
+             isValidList(data.aromaTags, 20) &&
+             isValidImageUrl(data.imageUrl, 350000) &&
+             isValidListingCondition(data.condition) &&
+             data.volumeMl is number && data.volumeMl > 0 && data.volumeMl <= 5000 &&
+             isValidNumberRange(data.fillLevelPercent, 0, 100) &&
+             isValidOptionalString(data, 'batchCode', 60) &&
+             (!('macerationDays' in data) ||
+              data.macerationDays == null ||
+              isValidNumberRange(data.macerationDays, 0, 36500)) &&
+             isValidNumberRange(data.priceIdr, 1000, 500000000) &&
+             isValidString(data.note, 0, 2000) &&
+             isValidListingStatus(data.status) &&
+             isValidString(data.createdAt, 1, 40) &&
+             isValidString(data.updatedAt, 1, 40);
+    }
+
+    // Strict validator for public_profiles/{userId}
+    // IMPORTANT: Schema intentionally excludes all sensitive PII (no email, no whatsapp).
+    function isValidPublicProfile(data, userId) {
+      return data.keys().hasOnly([
+               'uid', 'displayName', 'photoURL', 'bio', 'city',
+               'isPublic', 'bottleCount', 'topFamily', 'showcase', 'updatedAt'
+             ]) &&
+             data.keys().hasAll([
+               'uid', 'displayName', 'isPublic', 'bottleCount', 'showcase', 'updatedAt'
+             ]) &&
+             data.uid is string &&
+             data.uid == userId &&
+             isValidString(data.displayName, 1, 120) &&
+             isValidOptionalString(data, 'photoURL', 2000) &&
+             isValidOptionalString(data, 'bio', 300) &&
+             isValidOptionalString(data, 'city', 100) &&
+             data.isPublic is bool &&
+             isValidNumberRange(data.bottleCount, 0, 5000) &&
+             isValidOptionalString(data, 'topFamily', 40) &&
+             isValidList(data.showcase, 36) &&
+             isValidString(data.updatedAt, 1, 40);
+    }
+
+    function isValidPerfumeReview(data) {
+      return data.keys().hasOnly([
+               'perfumeKey', 'brand', 'name', 'authorUid',
+               'authorName', 'rating', 'comment', 'createdAt'
+             ]) &&
+             data.keys().hasAll([
+               'perfumeKey', 'brand', 'name', 'authorUid',
+               'authorName', 'rating', 'comment', 'createdAt'
+             ]) &&
+             isValidString(data.perfumeKey, 1, 180) &&
+             isValidString(data.brand, 1, 120) &&
+             isValidString(data.name, 1, 160) &&
+             isValidString(data.authorUid, 1, 128) &&
+             isValidString(data.authorName, 1, 120) &&
+             isValidNumberRange(data.rating, 1, 5) &&
+             isValidString(data.comment, 1, 1000) &&
+             isValidString(data.createdAt, 1, 40);
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    // Master katalog parfum global: baca & tambah oleh pengguna login; ubah/hapus ditolak
+    match /perfume_catalog/{catalogId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated() && isValidCatalogPerfume(request.resource.data, catalogId);
+      allow update, delete: if false;
+    }
+
+    // Koleksi parfum pribadi pengguna
+    match /users/{userId}/collection/{itemId} {
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidUserPerfume(request.resource.data);
+      allow update: if isOwner(userId) &&
+                       isValidUserPerfume(request.resource.data) &&
+                       areImmutableFieldsUnchanged(['createdAt']);
+      allow delete: if isOwner(userId);
+
+      // Log evolusi maserasi per botol parfum
+      match /logs/{logId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidMacerationLog(request.resource.data);
+        allow update: if isOwner(userId) &&
+                         isValidMacerationLog(request.resource.data) &&
+                         areImmutableFieldsUnchanged(['createdAt']);
+        allow delete: if isOwner(userId);
+      }
+    }
+
+    // Wishlist parfum pribadi pengguna
+    match /users/{userId}/wishlist/{wishId} {
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidWishlistItem(request.resource.data);
+      allow update: if isOwner(userId) &&
+                       isValidWishlistItem(request.resource.data) &&
+                       areImmutableFieldsUnchanged(['createdAt', 'catalogId']);
+      allow delete: if isOwner(userId);
+    }
+
+    // Resep layering pribadi pengguna
+    match /users/{userId}/layering_recipes/{recipeId} {
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidLayeringRecipe(request.resource.data);
+      allow update: if isOwner(userId) &&
+                       isValidLayeringRecipe(request.resource.data) &&
+                       areImmutableFieldsUnchanged(['createdAt']);
+      allow delete: if isOwner(userId);
+    }
+
+    // Bursa Parfum: listing jual/beli parfum antar kolektor yang login
+    match /market_listings/{listingId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() &&
+                       request.resource.data.sellerUid == request.auth.uid &&
+                       isValidMarketListing(request.resource.data);
+      allow update: if isSignedIn() &&
+                       resource.data.sellerUid == request.auth.uid &&
+                       request.resource.data.sellerUid == resource.data.sellerUid &&
+                       request.resource.data.createdAt == resource.data.createdAt &&
+                       isValidMarketListing(request.resource.data);
+      allow delete: if isSignedIn() &&
+                       resource.data.sellerUid == request.auth.uid;
+    }
+
+    // Profil publik kolektor untuk link bagikan (/kolektor/{userId})
+    // Catatan keamanan: DILARANG menyimpan PII sensitif (email, whatsapp) di koleksi ini.
+    match /public_profiles/{userId} {
+      allow read: if true;
+      allow create: if isOwner(userId) &&
+                       isValidPublicProfile(request.resource.data, userId);
+      allow update: if isOwner(userId) &&
+                       isValidPublicProfile(request.resource.data, userId) &&
+                       areImmutableFieldsUnchanged(['uid']);
+      allow delete: if isOwner(userId);
+    }
+
+    // Ulasan komunitas parfum: dapat dibaca pengguna login; tulis/ubah/hapus hanya oleh penulis
+    match /perfume_reviews/{reviewId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() &&
+                       request.resource.data.authorUid == request.auth.uid &&
+                       isValidPerfumeReview(request.resource.data);
+      allow update: if isSignedIn() &&
+                       resource.data.authorUid == request.auth.uid &&
+                       request.resource.data.authorUid == resource.data.authorUid &&
+                       areImmutableFieldsUnchanged(['createdAt', 'perfumeKey']) &&
+                       isValidPerfumeReview(request.resource.data);
+      allow delete: if isSignedIn() &&
+                       resource.data.authorUid == request.auth.uid;
+    }
+
+    // Default deny untuk semua path lainnya
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

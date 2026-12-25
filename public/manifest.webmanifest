@@ -1,0 +1,17 @@
+{
+  "name": "Maceré — Arsip Parfum & Bursa",
+  "short_name": "Maceré",
+  "description": "Ruang koleksi parfum pribadi, pelacak maserasi, rekomendasi layering, dan bursa parfum komunitas.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FAF8F5",
+  "theme_color": "#FAF8F5",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
