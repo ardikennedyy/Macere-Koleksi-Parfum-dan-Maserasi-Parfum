@@ -28,7 +28,7 @@ rules_version = '2';
 //     - description: string (required, 0..2000)
 //     - imageUrl: string (required, 0..350000, https/http/relative/data:image or empty)
 //     - isCustom: bool (optional)
-//     - createdBy: string (required, request.auth.uid or 'system' for initial seed)
+//     - createdBy: string (required, must match request.auth.uid)
 //
 // Collection: users/{userId}/collection/{itemId}
 //   Personal perfume collection (strictly owner-scoped).
@@ -111,13 +111,15 @@ rules_version = '2';
 //     - updatedAt: string (required, 1..40)
 //
 // Collection: public_profiles/{userId}
-//   Publicly readable collector profile & perfume shelf showcase for
-//   shareable links (/kolektor/{userId}); strictly owner-writable.
+//   Collector profile & perfume shelf showcase for shareable links
+//   (/kolektor/{userId}); direct get allowed only when isPublic == true,
+//   document does not exist, or requester is owner; list is denied;
+//   strictly owner-writable.
 //   IMPORTANT: NO sensitive PII (such as email or whatsapp) is stored here.
 //   Fields:
 //     - uid: string (required, must match userId, immutable)
 //     - displayName: string (required, 1..120)
-//     - photoURL: string | null (optional, 0..2000)
+//     - photoURL: string | null (optional, 0..2000, https/http/relative/data:image or empty)
 //     - bio: string | null (optional, 0..300)
 //     - city: string | null (optional, 0..100)
 //     - isPublic: bool (required)
@@ -277,7 +279,7 @@ service cloud.firestore {
              isValidImageUrl(data.imageUrl, 350000) &&
              (!('isCustom' in data) || data.isCustom is bool) &&
              data.createdBy is string &&
-             (data.createdBy == request.auth.uid || data.createdBy == 'system');
+             data.createdBy == request.auth.uid;
     }
 
     function isValidUserPerfume(data) {
@@ -434,7 +436,7 @@ service cloud.firestore {
              data.uid is string &&
              data.uid == userId &&
              isValidString(data.displayName, 1, 120) &&
-             isValidOptionalString(data, 'photoURL', 2000) &&
+             (!('photoURL' in data) || data.photoURL == null || isValidImageUrl(data.photoURL, 2000)) &&
              isValidOptionalString(data, 'bio', 300) &&
              isValidOptionalString(data, 'city', 100) &&
              data.isPublic is bool &&
@@ -532,7 +534,8 @@ service cloud.firestore {
     // Profil publik kolektor untuk link bagikan (/kolektor/{userId})
     // Catatan keamanan: DILARANG menyimpan PII sensitif (email, whatsapp) di koleksi ini.
     match /public_profiles/{userId} {
-      allow read: if true;
+      allow get: if resource == null || resource.data.isPublic == true || isOwner(userId);
+      allow list: if false;
       allow create: if isOwner(userId) &&
                        isValidPublicProfile(request.resource.data, userId);
       allow update: if isOwner(userId) &&

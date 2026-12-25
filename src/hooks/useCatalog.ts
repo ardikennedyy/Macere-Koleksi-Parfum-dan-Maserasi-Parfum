@@ -46,7 +46,7 @@ export function useCatalog() {
           for (const item of MASTER_PERFUME_CATALOG) {
             batch.set(doc(db, 'perfume_catalog', item.id), {
               ...item,
-              createdBy: 'system',
+              createdBy: user.uid,
             });
           }
           await batch.commit();
