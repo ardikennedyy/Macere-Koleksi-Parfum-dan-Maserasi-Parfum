@@ -76,8 +76,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
 
     const unsubscribe = onAuthStateChanged(auth, (fbUser) => {
-      setUser(fbUser ? toAppUser(fbUser) : null);
-      setIsDemoMode(false);
+      if (fbUser) {
+        localStorage.removeItem(DEMO_STORAGE_KEY);
+        setUser(toAppUser(fbUser));
+        setIsDemoMode(false);
+      } else if (localStorage.getItem(DEMO_STORAGE_KEY) === 'true') {
+        setIsDemoMode(true);
+        setUser({
+          uid: 'demo-user',
+          email: 'kolektor@macere.local',
+          displayName: 'Tamu Kolektor',
+          photoURL: null,
+          isDemo: true,
+        });
+      } else {
+        setUser(null);
+        setIsDemoMode(false);
+      }
       setLoading(false);
     });
 
@@ -122,11 +137,35 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   function enterDemoMode() {
     localStorage.setItem(DEMO_STORAGE_KEY, 'true');
+    // Seed 6 curated sample perfumes if demo collection is empty so visitors see a rich workspace immediately
+    try {
+      const existing = localStorage.getItem('macere_demo_collection_v1');
+      if (!existing || JSON.parse(existing).length === 0) {
+        void import('../data/sampleCollection').then(({ buildSampleCollection }) => {
+          const seeded = buildSampleCollection();
+          const created: Array<Record<string, unknown>> = [];
+          seeded.forEach((entry, idx) => {
+            const id = `demo-seed-${idx + 1}`;
+            created.push({ id, ...entry.perfume });
+            const logsWithIds = entry.logs.map((l, lIdx) => ({
+              ...l,
+              id: `demo-log-${idx + 1}-${lIdx + 1}`,
+            }));
+            localStorage.setItem(`macere_demo_logs_${id}`, JSON.stringify(logsWithIds));
+          });
+          localStorage.setItem('macere_demo_collection_v1', JSON.stringify(created));
+          window.dispatchEvent(new Event('macere-demo-collection-updated'));
+        });
+      }
+    } catch {
+      // Ignore storage errors
+    }
+
     setIsDemoMode(true);
     setUser({
       uid: 'demo-user',
       email: 'kolektor@macere.local',
-      displayName: 'Kolektor Maceré',
+      displayName: 'Tamu Kolektor',
       photoURL: null,
       isDemo: true,
     });

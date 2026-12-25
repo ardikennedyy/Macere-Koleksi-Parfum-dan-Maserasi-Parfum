@@ -1,5 +1,6 @@
 import { Suspense, lazy, useEffect, useState } from 'react';
-import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
+import { useAuth } from './context/AuthContext';
 import { useToast } from './context/ToastContext';
 import { useCatalog } from './hooks/useCatalog';
 import { useCollection } from './hooks/useCollection';
@@ -47,6 +48,8 @@ function PageFallback() {
 
 export default function AuthenticatedApp() {
   const location = useLocation();
+  const navigate = useNavigate();
+  const { isDemoMode, logout } = useAuth();
   const { showToast } = useToast();
   const { catalog, addCatalogPerfume } = useCatalog();
   const { items, loading, error, addPerfume, updatePerfume, deletePerfume, seedSampleCollection } =
@@ -98,6 +101,27 @@ export default function AuthenticatedApp() {
         onOpenProfileModal={() => setProfileModalOpen(true)}
         defaultDetailId={items[0]?.id}
       />
+
+      {isDemoMode && (
+        <div className="border-b border-[#E5DDD2] bg-[#FBF2E6]/85">
+          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-2.5 text-xs sm:px-6 lg:px-8">
+            <p className="text-[#44403C]">
+              <strong className="font-semibold text-[#A84A14]">Mode Demo</strong> — Anda sedang
+              mencoba Maceré dengan 6 parfum contoh (tersimpan sementara di perangkat ini).
+            </p>
+            <button
+              type="button"
+              onClick={async () => {
+                await logout();
+                navigate('/daftar');
+              }}
+              className="font-semibold text-[#1C1917] underline underline-offset-4 transition-colors hover:text-[#A84A14] cursor-pointer"
+            >
+              Buat Akun Gratis untuk Simpan ke Cloud →
+            </button>
+          </div>
+        </div>
+      )}
 
       <MacerationBanner
         items={items}

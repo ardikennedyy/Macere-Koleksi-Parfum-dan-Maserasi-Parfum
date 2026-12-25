@@ -1,5 +1,6 @@
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
 import { Reveal } from '../components/Reveal';
 
 const SHOWCASE_BOTTLES = [
@@ -54,6 +55,14 @@ const FEATURES = [
 ];
 
 export function LandingPage() {
+  const { enterDemoMode } = useAuth();
+  const navigate = useNavigate();
+
+  function handleTryDemo() {
+    enterDemoMode();
+    navigate('/');
+  }
+
   return (
     <div className="min-h-screen bg-[#FAF8F5] text-[#1C1917]">
       {/* Minimal Architectural Header */}
@@ -133,12 +142,13 @@ export function LandingPage() {
                   <span>Buat Akun Gratis</span>
                   <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </Link>
-                <Link
-                  to="/masuk"
-                  className="tactile-press inline-flex items-center gap-2 rounded-[4px] border border-[#D6CEC2] bg-white px-6 py-3 text-[11.5px] font-medium tracking-[0.14em] text-[#1C1917] uppercase transition-colors hover:border-[#1C1917]"
+                <button
+                  type="button"
+                  onClick={handleTryDemo}
+                  className="tactile-press inline-flex items-center gap-2 rounded-[4px] border border-[#1C1917] bg-white px-6 py-3 text-[11.5px] font-medium tracking-[0.14em] text-[#1C1917] uppercase transition-colors hover:bg-[#F5F1EA] cursor-pointer"
                 >
-                  <span>Sudah Punya Akun</span>
-                </Link>
+                  <span>Coba Demo Tanpa Login</span>
+                </button>
               </div>
 
               {/* Flat Architectural Trust Metrics */}
@@ -329,12 +339,13 @@ export function LandingPage() {
                   <span>Buat Akun Gratis</span>
                   <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </Link>
-                <Link
-                  to="/masuk"
-                  className="tactile-press inline-flex items-center gap-2 rounded-[4px] border border-[#FAF8F5]/25 px-7 py-3.5 text-[11.5px] font-medium tracking-[0.14em] text-[#FAF8F5] uppercase transition-colors hover:border-[#FAF8F5]"
+                <button
+                  type="button"
+                  onClick={handleTryDemo}
+                  className="tactile-press inline-flex items-center gap-2 rounded-[4px] border border-[#FAF8F5]/25 px-7 py-3.5 text-[11.5px] font-medium tracking-[0.14em] text-[#FAF8F5] uppercase transition-colors hover:border-[#FAF8F5] cursor-pointer"
                 >
-                  <span>Masuk</span>
-                </Link>
+                  <span>Coba Demo dulu</span>
+                </button>
               </div>
             </div>
           </Reveal>
