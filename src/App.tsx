@@ -3,6 +3,7 @@ import { Route, Routes, useLocation } from 'react-router-dom';
 import { useAuth } from './context/AuthContext';
 import { OpeningReveal } from './components/OpeningReveal';
 import { FirebaseSetupScreen } from './components/FirebaseSetupScreen';
+import { LandingPage } from './pages/LandingPage';
 import { LoginPage } from './pages/LoginPage';
 
 const AuthenticatedApp = lazy(() => import('./AuthenticatedApp'));
@@ -60,7 +61,12 @@ export default function App() {
     return (
       <>
         <OpeningReveal />
-        <LoginPage />
+        <Routes>
+          <Route path="/" element={<LandingPage />} />
+          <Route path="/masuk" element={<LoginPage initialMode="login" />} />
+          <Route path="/daftar" element={<LoginPage initialMode="register" />} />
+          <Route path="*" element={<LandingPage />} />
+        </Routes>
       </>
     );
   }

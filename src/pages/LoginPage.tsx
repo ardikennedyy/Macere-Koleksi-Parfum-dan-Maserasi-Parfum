@@ -1,4 +1,6 @@
 import { useState, type FormEvent } from 'react';
+import { Link } from 'react-router-dom';
+import { ArrowLeft, Eye, EyeOff } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
 function formatAuthError(err: unknown): string {
@@ -31,9 +33,13 @@ function formatAuthError(err: unknown): string {
   }
 }
 
-export function LoginPage() {
+interface LoginPageProps {
+  initialMode?: 'login' | 'register';
+}
+
+export function LoginPage({ initialMode = 'login' }: LoginPageProps) {
   const { loginWithEmail, registerWithEmail, resetPassword, loginWithGoogle } = useAuth();
-  const [mode, setMode] = useState<'login' | 'register' | 'reset'>('login');
+  const [mode, setMode] = useState<'login' | 'register' | 'reset'>(initialMode);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -117,9 +123,16 @@ export function LoginPage() {
 
       {/* Right: Unboxed Architectural Auth Canvas */}
       <main className="animate-editorial flex flex-col justify-between px-6 py-10 sm:px-12 lg:col-span-6 lg:px-16">
-        {/* Mobile Wordmark */}
-        <div className="mx-auto w-full max-w-[360px] lg:invisible">
-          <span className="font-serif text-2xl font-medium text-[#1C1917]">Maceré</span>
+        {/* Top Bar: Back to Landing + Mobile Wordmark */}
+        <div className="mx-auto flex w-full max-w-[360px] items-center justify-between">
+          <Link
+            to="/"
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-[#5E564E] transition-colors hover:text-[#1C1917]"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Beranda</span>
+          </Link>
+          <span className="font-serif text-xl font-medium text-[#1C1917] lg:hidden">Maceré</span>
         </div>
 
         {/* Center Unboxed Form */}
@@ -185,32 +198,38 @@ export function LoginPage() {
 
             {mode !== 'reset' && (
               <div>
-                <div className="flex items-center justify-between">
-                  <label
-                    htmlFor="auth-password"
-                    className="block text-[10px] font-semibold tracking-[0.2em] text-[#5E564E] uppercase"
-                  >
-                    Kata Sandi
-                  </label>
+                <label
+                  htmlFor="auth-password"
+                  className="block text-[10px] font-semibold tracking-[0.2em] text-[#5E564E] uppercase"
+                >
+                  Kata Sandi
+                </label>
+                <div className="relative mt-1.5">
+                  <input
+                    id="auth-password"
+                    type={showPassword ? 'text' : 'password'}
+                    required
+                    minLength={6}
+                    autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="Minimal 6 karakter"
+                    className="w-full border-b border-[#D6CEC2] bg-transparent py-2 pr-9 text-sm text-[#1C1917] placeholder-[#9A9086] transition-colors focus:border-[#1C1917] focus:outline-none"
+                  />
                   <button
                     type="button"
                     onClick={() => setShowPassword((prev) => !prev)}
-                    className="text-[11px] text-[#5E564E] transition-colors hover:text-[#1C1917] cursor-pointer"
+                    aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
+                    aria-pressed={showPassword}
+                    className="absolute right-0 top-1/2 -translate-y-1/2 p-1.5 text-[#5E564E] transition-colors hover:text-[#1C1917] cursor-pointer"
                   >
-                    {showPassword ? 'Sembunyikan' : 'Tampilkan'}
+                    {showPassword ? (
+                      <EyeOff className="h-4 w-4" aria-hidden="true" />
+                    ) : (
+                      <Eye className="h-4 w-4" aria-hidden="true" />
+                    )}
                   </button>
                 </div>
-                <input
-                  id="auth-password"
-                  type={showPassword ? 'text' : 'password'}
-                  required
-                  minLength={6}
-                  autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Minimal 6 karakter"
-                  className="mt-1.5 w-full border-b border-[#D6CEC2] bg-transparent py-2 text-sm text-[#1C1917] placeholder-[#9A9086] transition-colors focus:border-[#1C1917] focus:outline-none"
-                />
                 {mode === 'login' && (
                   <div className="mt-2 flex justify-end">
                     <button
