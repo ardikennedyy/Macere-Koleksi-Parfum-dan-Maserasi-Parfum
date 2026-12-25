@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://macere-107b6.web.app/sitemap.xml
+Sitemap: https://macere.web.app/sitemap.xml

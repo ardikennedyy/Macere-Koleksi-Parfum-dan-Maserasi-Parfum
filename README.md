@@ -2,7 +2,7 @@
 
 Personal perfume collection archive, real-time maceration tracker, scent layering & head-to-head comparison studio, and community fragrance marketplace built with **React 19**, **TypeScript**, **Tailwind CSS v4**, and **Firebase**.
 
-**Live Demo:** https://macere-107b6.web.app
+**Live Demo:** https://macere.web.app
 
 ## Fitur Utama
 
