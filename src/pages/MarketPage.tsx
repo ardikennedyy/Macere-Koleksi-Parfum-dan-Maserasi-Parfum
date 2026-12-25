@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import { ArrowRight, ArrowUpRight, ChevronDown, Plus, RotateCcw, Search, Share2, Trash2, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
@@ -489,127 +490,128 @@ export function MarketPage({
         </div>
       )}
 
-      {/* Listing Detail Modal */}
-      {selectedListing && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="listing-detail-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#1C1917]/55 p-4 backdrop-blur-xs"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setSelectedListing(null);
-          }}
-        >
-          <div className="animate-editorial grid max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-xl border border-[#E5DDD2] bg-[#FAF8F5] sm:grid-cols-12">
-            <div className="relative flex min-h-64 items-center justify-center bg-white p-6 sm:col-span-5">
-              <div className="flex h-56 w-44 items-center justify-center overflow-hidden rounded-md">
-                <img
-                  src={selectedListing.imageUrl}
-                  alt={`${selectedListing.brand} ${selectedListing.name}`}
-                  className="h-full w-full object-contain"
-                />
-              </div>
-              <span className="absolute left-4 top-4 text-[10px] font-semibold tracking-[0.16em] text-[#5E564E] uppercase">
-                {conditionLabel(selectedListing.condition)}
-              </span>
-            </div>
+      {/* Listing Detail Modal (portaled to body so it always sits above Navbar & mobile bottom bar) */}
+      {selectedListing &&
+        createPortal(
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="listing-detail-title"
+            className="fixed inset-0 z-[70] flex items-center justify-center bg-[#1C1917]/60 p-4 backdrop-blur-xs"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setSelectedListing(null);
+            }}
+          >
+            <div className="animate-editorial relative grid max-h-[88vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-[#E5DDD2] bg-[#FAF8F5] shadow-[0_28px_70px_-20px_rgba(28,25,23,0.45)] sm:grid-cols-12">
+              <button
+                type="button"
+                onClick={() => setSelectedListing(null)}
+                aria-label="Tutup detail"
+                className="absolute right-3.5 top-3.5 z-10 flex h-8 w-8 items-center justify-center rounded-full border border-[#E5DDD2] bg-white/95 text-[#44403C] transition-colors hover:border-[#1C1917] hover:text-[#1C1917] cursor-pointer"
+              >
+                <X className="h-4 w-4" aria-hidden="true" />
+              </button>
 
-            <div className="flex flex-col justify-between p-6 sm:col-span-7">
-              <div>
-                <div className="flex items-start justify-between gap-3">
-                  <div>
+              <div className="relative flex h-52 items-center justify-center border-b border-[#EFEAE2] bg-white p-5 sm:col-span-5 sm:h-auto sm:min-h-[320px] sm:border-b-0 sm:border-r">
+                <div className="flex h-40 w-32 items-center justify-center overflow-hidden rounded-md sm:h-56 sm:w-44">
+                  <img
+                    src={selectedListing.imageUrl}
+                    alt={`${selectedListing.brand} ${selectedListing.name}`}
+                    className="h-full w-full object-contain"
+                  />
+                </div>
+                <span className="absolute left-4 top-4 text-[10px] font-semibold tracking-[0.16em] text-[#5E564E] uppercase">
+                  {conditionLabel(selectedListing.condition)}
+                </span>
+              </div>
+
+              <div className="flex flex-col justify-between p-5 sm:col-span-7 sm:p-6">
+                <div>
+                  <div className="pr-8">
                     <p className="text-[10px] font-semibold tracking-[0.2em] text-[#A84A14] uppercase">
                       {selectedListing.brand} · {selectedListing.region}
                     </p>
                     <h2
                       id="listing-detail-title"
-                      className="mt-1 font-serif text-3xl font-medium leading-tight text-[#1C1917]"
+                      className="mt-1 font-serif text-2xl font-medium leading-tight text-[#1C1917] sm:text-3xl"
                     >
                       {selectedListing.name}
                     </h2>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => setSelectedListing(null)}
-                    aria-label="Tutup detail"
-                    className="rounded-full p-1 text-[#5E564E] hover:text-[#1C1917] cursor-pointer"
-                  >
-                    <X className="h-4 w-4" aria-hidden="true" />
-                  </button>
+
+                  <p className="mt-2.5 font-serif text-2xl font-semibold tabular-nums text-[#1C1917] sm:text-3xl">
+                    {formatRupiah(selectedListing.priceIdr)}
+                  </p>
+
+                  <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-2.5 border-y border-[#E7E0D6] py-3.5 text-xs">
+                    <div>
+                      <dt className="text-[10px] tracking-[0.14em] text-[#7A7168] uppercase">Volume</dt>
+                      <dd className="mt-0.5 font-medium text-[#1C1917]">{selectedListing.volumeMl} ml</dd>
+                    </div>
+                    <div>
+                      <dt className="text-[10px] tracking-[0.14em] text-[#7A7168] uppercase">Sisa Cairan</dt>
+                      <dd className="mt-0.5 font-medium text-[#1C1917]">{selectedListing.fillLevelPercent}%</dd>
+                    </div>
+                    <div>
+                      <dt className="text-[10px] tracking-[0.14em] text-[#7A7168] uppercase">Penjual &amp; Kota</dt>
+                      <dd className="mt-0.5 font-medium text-[#1C1917]">
+                        {selectedListing.sellerName} · {selectedListing.city}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt className="text-[10px] tracking-[0.14em] text-[#7A7168] uppercase">Maserasi / Batch</dt>
+                      <dd className="mt-0.5 font-medium text-[#1C1917]">
+                        {selectedListing.macerationDays ? `${selectedListing.macerationDays} hari` : '—'}
+                        {selectedListing.batchCode ? ` · ${selectedListing.batchCode}` : ''}
+                      </dd>
+                    </div>
+                  </dl>
+
+                  {selectedListing.note && (
+                    <p className="mt-3.5 text-xs leading-relaxed text-[#5E564E]">
+                      {selectedListing.note}
+                    </p>
+                  )}
                 </div>
 
-                <p className="mt-3 font-serif text-3xl font-semibold tabular-nums text-[#1C1917]">
-                  {formatRupiah(selectedListing.priceIdr)}
-                </p>
-
-                <dl className="mt-4 grid grid-cols-2 gap-y-2 border-y border-[#E7E0D6] py-3.5 text-xs">
-                  <div>
-                    <dt className="text-[10px] tracking-[0.14em] text-[#7A7168] uppercase">Volume</dt>
-                    <dd className="mt-0.5 font-medium text-[#1C1917]">{selectedListing.volumeMl} ml</dd>
-                  </div>
-                  <div>
-                    <dt className="text-[10px] tracking-[0.14em] text-[#7A7168] uppercase">Sisa Cairan</dt>
-                    <dd className="mt-0.5 font-medium text-[#1C1917]">{selectedListing.fillLevelPercent}%</dd>
-                  </div>
-                  <div>
-                    <dt className="text-[10px] tracking-[0.14em] text-[#7A7168] uppercase">Penjual &amp; Kota</dt>
-                    <dd className="mt-0.5 font-medium text-[#1C1917]">
-                      {selectedListing.sellerName} · {selectedListing.city}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt className="text-[10px] tracking-[0.14em] text-[#7A7168] uppercase">Maserasi / Batch</dt>
-                    <dd className="mt-0.5 font-medium text-[#1C1917]">
-                      {selectedListing.macerationDays ? `${selectedListing.macerationDays} hari` : '—'}
-                      {selectedListing.batchCode ? ` · ${selectedListing.batchCode}` : ''}
-                    </dd>
-                  </div>
-                </dl>
-
-                {selectedListing.note && (
-                  <p className="mt-4 text-xs leading-relaxed text-[#5E564E]">
-                    {selectedListing.note}
-                  </p>
-                )}
-              </div>
-
-              <div className="mt-6 flex items-center gap-2.5">
-                {user?.uid !== selectedListing.sellerUid && (
-                  <a
-                    href={
-                      selectedListing.status === 'terjual'
-                        ? undefined
-                        : buildWhatsappBuyUrl(selectedListing)
-                    }
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={`tactile-press flex flex-1 items-center justify-center gap-1.5 rounded-[4px] py-2.5 text-[11.5px] font-medium tracking-[0.14em] uppercase transition-colors ${
-                      selectedListing.status === 'terjual'
-                        ? 'pointer-events-none bg-[#E7E0D6] text-[#7A7168]'
-                        : 'bg-[#1C1917] text-[#FAF8F5] hover:bg-[#A84A14]'
-                    }`}
+                <div className="mt-5 flex items-center gap-2.5">
+                  {user?.uid !== selectedListing.sellerUid && (
+                    <a
+                      href={
+                        selectedListing.status === 'terjual'
+                          ? undefined
+                          : buildWhatsappBuyUrl(selectedListing)
+                      }
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={`tactile-press flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-[4px] px-4 py-2.5 text-[11px] font-medium tracking-[0.12em] uppercase transition-colors ${
+                        selectedListing.status === 'terjual'
+                          ? 'pointer-events-none bg-[#E7E0D6] text-[#7A7168]'
+                          : 'bg-[#1C1917] text-[#FAF8F5] hover:bg-[#A84A14]'
+                      }`}
+                    >
+                      <span>
+                        {selectedListing.status === 'terjual' ? 'Sudah Terjual' : 'Beli via WhatsApp'}
+                      </span>
+                      {selectedListing.status !== 'terjual' && (
+                        <ArrowUpRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                      )}
+                    </a>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => void handleShareListing(selectedListing)}
+                    className="tactile-press inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-[4px] border border-[#D6CEC2] bg-white px-4 py-2.5 text-[11px] font-medium tracking-[0.12em] text-[#1C1917] uppercase hover:border-[#1C1917] cursor-pointer"
                   >
-                    <span>
-                      {selectedListing.status === 'terjual' ? 'Sudah Terjual' : 'Beli via WhatsApp'}
-                    </span>
-                    {selectedListing.status !== 'terjual' && (
-                      <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                    )}
-                  </a>
-                )}
-                <button
-                  type="button"
-                  onClick={() => void handleShareListing(selectedListing)}
-                  className="tactile-press inline-flex items-center gap-1.5 rounded-[4px] border border-[#D6CEC2] bg-white px-4 py-2.5 text-[11.5px] font-medium tracking-[0.12em] text-[#1C1917] uppercase hover:border-[#1C1917] cursor-pointer"
-                >
-                  <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Bagikan</span>
-                </button>
+                    <Share2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    <span>Bagikan</span>
+                  </button>
+                </div>
               </div>
             </div>
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body,
+        )}
     </main>
   );
 }
