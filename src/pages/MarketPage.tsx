@@ -502,7 +502,7 @@ export function MarketPage({
               if (e.target === e.currentTarget) setSelectedListing(null);
             }}
           >
-            <div className="animate-editorial relative grid max-h-[88vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-[#E5DDD2] bg-[#FAF8F5] shadow-[0_28px_70px_-20px_rgba(28,25,23,0.45)] sm:grid-cols-12">
+            <div className="animate-editorial relative grid max-h-[88vh] w-full max-w-2xl overflow-x-hidden overflow-y-auto rounded-2xl border border-[#E5DDD2] bg-[#FAF8F5] shadow-[0_28px_70px_-20px_rgba(28,25,23,0.45)] sm:grid-cols-12">
               <button
                 type="button"
                 onClick={() => setSelectedListing(null)}
@@ -512,7 +512,7 @@ export function MarketPage({
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
 
-              <div className="relative flex h-52 items-center justify-center border-b border-[#EFEAE2] bg-white p-5 sm:col-span-5 sm:h-auto sm:min-h-[320px] sm:border-b-0 sm:border-r">
+              <div className="relative flex h-52 min-w-0 items-center justify-center border-b border-[#EFEAE2] bg-white p-5 sm:col-span-5 sm:h-auto sm:min-h-[320px] sm:border-b-0 sm:border-r">
                 <div className="flex h-40 w-32 items-center justify-center overflow-hidden rounded-md sm:h-56 sm:w-44">
                   <img
                     src={selectedListing.imageUrl}
@@ -525,7 +525,7 @@ export function MarketPage({
                 </span>
               </div>
 
-              <div className="flex flex-col justify-between p-5 sm:col-span-7 sm:p-6">
+              <div className="flex min-w-0 flex-col justify-between p-5 sm:col-span-7 sm:p-6">
                 <div>
                   <div className="pr-8">
                     <p className="text-[10px] font-semibold tracking-[0.2em] text-[#A84A14] uppercase">
@@ -574,7 +574,7 @@ export function MarketPage({
                   )}
                 </div>
 
-                <div className="mt-5 flex items-center gap-2.5">
+                <div className="mt-5 flex w-full items-center gap-2">
                   {user?.uid !== selectedListing.sellerUid && (
                     <a
                       href={
@@ -584,7 +584,7 @@ export function MarketPage({
                       }
                       target="_blank"
                       rel="noopener noreferrer"
-                      className={`tactile-press flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-[4px] px-4 py-2.5 text-[11px] font-medium tracking-[0.12em] uppercase transition-colors ${
+                      className={`tactile-press flex min-w-0 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-[4px] px-3 py-2.5 text-[11px] font-medium tracking-[0.1em] uppercase transition-colors sm:px-4 sm:tracking-[0.12em] ${
                         selectedListing.status === 'terjual'
                           ? 'pointer-events-none bg-[#E7E0D6] text-[#7A7168]'
                           : 'bg-[#1C1917] text-[#FAF8F5] hover:bg-[#A84A14]'
@@ -601,10 +601,11 @@ export function MarketPage({
                   <button
                     type="button"
                     onClick={() => void handleShareListing(selectedListing)}
-                    className="tactile-press inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-[4px] border border-[#D6CEC2] bg-white px-4 py-2.5 text-[11px] font-medium tracking-[0.12em] text-[#1C1917] uppercase hover:border-[#1C1917] cursor-pointer"
+                    aria-label="Bagikan iklan"
+                    className="tactile-press inline-flex h-10 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-[4px] border border-[#D6CEC2] bg-white px-3 text-[11px] font-medium tracking-[0.12em] text-[#1C1917] uppercase hover:border-[#1C1917] sm:px-4 cursor-pointer"
                   >
                     <Share2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                    <span>Bagikan</span>
+                    <span className="hidden sm:inline">Bagikan</span>
                   </button>
                 </div>
               </div>
